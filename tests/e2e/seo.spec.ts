@@ -127,6 +127,15 @@ test.describe("Indexation", () => {
     }
   });
 
+  test("www redirigé vers le domaine nu, URL conservée", async ({ request, baseURL }) => {
+    const response = await request.get("/articles?page=2", {
+      headers: { Host: `www.${new URL(baseURL!).host}` },
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(`${baseURL}/articles?page=2`);
+  });
+
   test("recherche et pages de compte hors index", async ({ request }) => {
     for (const path of ["/recherche?q=nis2", "/connexion", "/inscription", "/en/mot-de-passe-oublie"]) {
       expect((await seo(request, path)).robots, path).toContain("noindex");

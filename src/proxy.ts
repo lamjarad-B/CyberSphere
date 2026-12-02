@@ -8,7 +8,9 @@ import {
   negotiateLocale,
   type Locale,
 } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/site";
 
+const SITE_HOST = new URL(SITE_URL).host;
 const isDev = process.env.NODE_ENV === "development";
 const turnstileEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
@@ -54,6 +56,12 @@ export function proxy(request: NextRequest) {
   const nonLocalized = NON_LOCALIZED.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
+
+  // www sert le même site : redirigé vers le domaine nu, URL conservée, pour
+  // qu'une seule version soit indexée (le proxy en façade ne le fait pas)
+  if (request.headers.get("host") === `www.${SITE_HOST}`) {
+    return NextResponse.redirect(`${SITE_URL}${pathname}${request.nextUrl.search}`, 308);
+  }
 
   // URL canoniques : le français vit sans préfixe, /fr/* redirige vers /*
   if (pathname === "/fr" || pathname.startsWith("/fr/")) {
