@@ -7,13 +7,7 @@ const LEVELS = new Set(["high", "critical"]);
 
 // Chaque exception dit pourquoi elle est sans risque ici. À retirer dès
 // qu'une version corrigée existe (npm audit fix la fera alors disparaître).
-const IGNORED = {
-  // picomatch <= 4.0.7, aucune version corrigée publiée. Tiré uniquement par
-  // vitest (et vite), que better-auth déclare en peer optionnel : npm le
-  // compte donc en production, mais il ne sert qu'aux tests et n'est jamais
-  // chargé par le site.
-  "GHSA-fc5q-39xc-vjpf": "picomatch via vitest, outil de test uniquement",
-};
+const IGNORED = {};
 
 let output;
 try {
