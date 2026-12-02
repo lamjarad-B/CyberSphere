@@ -133,7 +133,10 @@ test.describe("Indexation", () => {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(308);
-    expect(response.headers().location).toBe(`${baseURL}/articles?page=2`);
+    // Next rend la cible relative quand son hôte est celui où le serveur écoute
+    // (localhost:3001 en CI, jamais en production) : on la résout donc d'abord
+    const location = new URL(response.headers().location, baseURL);
+    expect(location.href).toBe(`${baseURL}/articles?page=2`);
   });
 
   test("recherche et pages de compte hors index", async ({ request }) => {
